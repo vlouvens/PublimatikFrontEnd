@@ -1,0 +1,93 @@
+/* Styles spécifiques pour l'éditeur de posts */
+.post-editor-content {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  min-height: 200px;
+  padding: 1rem;
+  font-family: sans-serif;
+}
+
+/* Force LTR pour tout le contenu de l'éditeur */
+.post-editor-content * {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+}
+
+/* Paragraphes */
+.post-editor-content p {
+  direction: ltr !important;
+  text-align: left !important;
+  margin-bottom: 1rem;
+}
+
+.post-editor-content:focus {
+  outline: none;
+}
+
+.post-editor-content[contenteditable]:empty:before {
+  content: attr(data-placeholder);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* Styles supplémentaires pour les barres d'outils */
+.post-editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Force l'apparence correcte des boutons de la barre d'outils */
+.post-editor-toolbar-button {
+  padding: 0.5rem !important;
+  height: 2rem !important;
+  width: 2rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 0.25rem !important;
+  transition: background-color 0.2s !important;
+  margin: 0 !important;
+}
+
+.post-editor-toolbar-button:hover {
+  background-color: #f3f4f6 !important;
+}
+
+.post-editor-toolbar-divider {
+  height: 2rem !important;
+  width: 1px !important;
+  background-color: #e5e7eb !important;
+  margin: 0 0.25rem !important;
+  display: inline-block !important;
+}
+
+/* Styles pour les listes */
+.post-editor-content ul,
+.post-editor-content ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.post-editor-content ul li {
+  list-style-type: disc;
+}
+
+.post-editor-content ol li {
+  list-style-type: decimal;
+}
+
+/* Styles pour les citations */
+.post-editor-content blockquote {
+  border-left: 4px solid #e5e7eb;
+  padding-left: 1rem;
+  margin-left: 0;
+  margin-right: 0;
+  font-style: italic;
+  color: #6b7280;
+}

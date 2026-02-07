@@ -1,0 +1,176 @@
+/* Rich Text Editor Styles */
+.rich-text-editor [contenteditable]:empty:before {
+  content: attr(data-placeholder);
+  color: #9ca3af;
+  pointer-events: none;
+  display: block;
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+}
+
+.rich-text-editor [contenteditable] {
+  word-break: break-word;
+  overflow-wrap: break-word;
+  /* Force LTR direction */
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+}
+
+.rich-text-editor [contenteditable]:focus {
+  outline: none;
+}
+
+/* Force LTR for all child elements */
+.rich-text-editor [contenteditable] *,
+.rich-text-editor [contenteditable] *::before,
+.rich-text-editor [contenteditable] *::after {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+}
+
+/* Specific element overrides */
+.rich-text-editor [contenteditable] p {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  margin-bottom: 0.75rem;
+}
+
+.rich-text-editor [contenteditable] div {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+}
+
+.rich-text-editor [contenteditable] span {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+}
+
+.rich-text-editor [contenteditable] strong {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+  font-weight: 600;
+}
+
+.rich-text-editor [contenteditable] em {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+  font-style: italic;
+}
+
+.rich-text-editor [contenteditable] u {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+  text-decoration: underline;
+}
+
+.rich-text-editor [contenteditable] blockquote {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  border-left: 4px solid #e5e7eb;
+  margin: 1rem 0;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #6b7280;
+}
+
+.rich-text-editor [contenteditable] ul,
+.rich-text-editor [contenteditable] ol {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.rich-text-editor [contenteditable] li {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  margin-bottom: 0.25rem;
+}
+
+/* Editor content styles */
+.rich-text-editor [contenteditable] h1,
+.rich-text-editor [contenteditable] h2,
+.rich-text-editor [contenteditable] h3,
+.rich-text-editor [contenteditable] h4,
+.rich-text-editor [contenteditable] h5,
+.rich-text-editor [contenteditable] h6 {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: normal !important;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.rich-text-editor [contenteditable] h1 {
+  font-size: 1.5rem;
+}
+
+.rich-text-editor [contenteditable] h2 {
+  font-size: 1.25rem;
+}
+
+.rich-text-editor [contenteditable] h3 {
+  font-size: 1.125rem;
+}
+
+.rich-text-editor [contenteditable] a {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.rich-text-editor [contenteditable] a:hover {
+  color: #1d4ed8;
+}
+
+.rich-text-editor [contenteditable] code {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+  background-color: #f3f4f6;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  font-size: 0.875em;
+}
+
+/* Additional fixes for RTL issues */
+.rich-text-editor [contenteditable] br {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+}
+
+.rich-text-editor [contenteditable] hr {
+  direction: ltr !important;
+  unicode-bidi: normal !important;
+}
+
+/* Force text direction on all text nodes */
+.rich-text-editor [contenteditable] {
+  text-orientation: mixed !important;
+  text-combine-upright: none !important;
+}
+
+/* Override any potential RTL styles */
+.rich-text-editor [contenteditable][dir='rtl'] {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+.rich-text-editor [contenteditable][dir='rtl'] * {
+  direction: ltr !important;
+  text-align: left !important;
+}

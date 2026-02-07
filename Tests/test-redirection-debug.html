@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Redirection Debug</title>
+  </head>
+  <body>
+    <h1>🔧 Test de Redirection - Debug</h1>
+    <div id="status"></div>
+
+    <script>
+      const statusDiv = document.getElementById('status')
+
+      async function testRedirection() {
+        statusDiv.innerHTML = '<h2>🧪 TEST DE REDIRECTION EN COURS...</h2>'
+
+        try {
+          // Test 1: Vérifier l'API
+          statusDiv.innerHTML += "<p>🔍 1. Test de l'API...</p>"
+          const loginResponse = await fetch(
+            'http://localhost:5000/api/auth/login',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                email: 'testuser1754675089528@publimatik.com',
+                password: 'MyS3cur3P@ssw0rd!',
+              }),
+            }
+          )
+
+          const loginResult = await loginResponse.json()
+          statusDiv.innerHTML += `<p>✅ API Response: ${JSON.stringify(loginResult)}</p>`
+
+          if (loginResult.success) {
+            // Test 2: Simulation de redirection
+            statusDiv.innerHTML += '<p>🚀 2. Test de redirection...</p>'
+
+            // Simuler le comportement de Next.js
+            statusDiv.innerHTML += '<p>📊 État simulé:</p>'
+            statusDiv.innerHTML += '<ul>'
+            statusDiv.innerHTML += '<li>isAuthenticated: true</li>'
+            statusDiv.innerHTML += '<li>isLoading: false</li>'
+            statusDiv.innerHTML += '<li>redirectUrl: /dashboard</li>'
+            statusDiv.innerHTML += '</ul>'
+
+            // Test 3: Redirection manuelle
+            statusDiv.innerHTML +=
+              '<p>🔄 3. Test de redirection manuelle dans 3 secondes...</p>'
+
+            setTimeout(() => {
+              statusDiv.innerHTML +=
+                '<p>🚀 Tentative de redirection vers localhost:3000/dashboard...</p>'
+              try {
+                window.location.href = 'http://localhost:3000/dashboard'
+              } catch (error) {
+                statusDiv.innerHTML += `<p>❌ Erreur de redirection: ${error.message}</p>`
+              }
+            }, 3000)
+          } else {
+            statusDiv.innerHTML += '<p>❌ Échec de la connexion</p>'
+          }
+        } catch (error) {
+          statusDiv.innerHTML += `<p>❌ Erreur: ${error.message}</p>`
+        }
+      }
+
+      // Démarrer le test automatiquement
+      testRedirection()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,744 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "close": "Close",
+    "next": "Next",
+    "previous": "Previous",
+    "yes": "Yes",
+    "no": "No",
+    "ok": "OK",
+    "actions": "Actions",
+    "filter": "Filter",
+    "status": "Status",
+    "date": "Date",
+    "name": "Name",
+    "description": "Description",
+    "time_ago": {
+      "minutes": "{count} minute(s) ago",
+      "hours": "{count} hour(s) ago",
+      "days": "{count} day(s) ago"
+    }
+  },
+  "auth": {
+    "login": "Sign In",
+    "register": "Sign Up",
+    "logout": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot Password?",
+    "signInWith": "Sign in with {provider}",
+    "dontHaveAccount": "Don't have an account?",
+    "alreadyHaveAccount": "Already have an account?",
+    "welcomeBack": "Welcome Back!",
+    "createAccount": "Create Your Account",
+    "loginSuccess": "Login Successful!",
+    "loginError": "Login Error",
+    "registerSuccess": "Registration Successful!",
+    "registerError": "Registration Error",
+    "name": "Full Name",
+    "company": "Company (optional)",
+    "rememberMe": "Remember me",
+    "signingIn": "Signing in...",
+    "signingUp": "Signing up...",
+    "secureConnection": "Secure Connection",
+    "secureRegistration": "Secure Registration",
+    "tooManyAttempts": "Too many attempts. Try again in {minutes} minute(s).",
+    "invalidEmail": "Invalid email address",
+    "passwordMinLength": "Password must be at least 6 characters",
+    "passwordStrength": "Password strength",
+    "weak": "weak",
+    "fair": "fair",
+    "good": "good",
+    "strong": "strong",
+    "bySigningUp": "By signing up, you agree to our",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "and": "and"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "ideas": "Ideas",
+    "calendar": "Calendar",
+    "posts": "Posts",
+    "analytics": "Analytics",
+    "subscription": "Subscription",
+    "settings": "Settings",
+    "profile": "Profile",
+    "templates": "Templates",
+    "media": "Media",
+    "ai": "AI",
+    "campaigns": "Campaigns",
+    "engagement": "Engagement",
+    "performance": "Performance",
+    "bookmarks": "Bookmarks",
+    "inspiration": "Inspiration",
+    "schedule": "Schedule"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome to your dashboard",
+    "overview": {
+      "title": "Overview",
+      "description": "Monitor your content performance and analytics"
+    },
+    "stats": {
+      "totalPosts": "Total Posts",
+      "scheduledPosts": "Scheduled Posts",
+      "publishedPosts": "Published Posts",
+      "draftPosts": "Draft Posts",
+      "totalViews": "Total Views",
+      "totalEngagement": "Total Engagement",
+      "growthRate": "Growth Rate",
+      "thisMonth": "This Month",
+      "lastMonth": "Last Month"
+    },
+    "quickActions": "Quick Actions",
+    "createPost": "Create Post",
+    "schedulePost": "Schedule Post",
+    "viewAnalytics": "View Analytics",
+    "recentActivity": "Recent Activity",
+    "upcomingPosts": "Upcoming Posts",
+    "performanceInsights": "Performance Insights",
+    "contentCalendar": "Content Calendar"
+  },
+  "posts": {
+    "title": "Posts",
+    "create": {
+      "button": "Create post",
+      "title": "Create New Post",
+      "description": "Create engaging content for your audience"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "archived": "Archived",
+      "failed": "Failed"
+    },
+    "form": {
+      "title": "Post Title",
+      "content": "Content",
+      "platform": "Platform",
+      "scheduleDate": "Schedule Date",
+      "tags": "Tags",
+      "image": "Image",
+      "publishNow": "Publish Now",
+      "scheduleLater": "Schedule Later"
+    },
+    "actions": {
+      "edit": "Edit Post",
+      "duplicate": "Duplicate",
+      "archive": "Archive",
+      "delete": "Delete Post",
+      "view": "View Post",
+      "analytics": "View Analytics"
+    }
+  },
+  "ai": {
+    "title": "Artificial Intelligence",
+    "suggestions": {
+      "button": "AI Suggestions",
+      "title": "AI-Powered Suggestions",
+      "description": "Get intelligent content suggestions"
+    },
+    "assistant": {
+      "title": "AI Assistant",
+      "description": "Your personal AI content assistant",
+      "askQuestion": "Ask me anything about content creation...",
+      "generating": "Generating response...",
+      "newChat": "New Chat",
+      "clearChat": "Clear Chat"
+    },
+    "features": {
+      "contentIdeas": "Content Ideas",
+      "hashtagSuggestions": "Hashtag Suggestions",
+      "captionGenerator": "Caption Generator",
+      "trendingTopics": "Trending Topics",
+      "audienceInsights": "Audience Insights"
+    }
+  },
+  "calendar": {
+    "title": "Content Calendar",
+    "description": "Plan and schedule your content",
+    "view": {
+      "month": "Month",
+      "week": "Week",
+      "day": "Day",
+      "agenda": "Agenda"
+    },
+    "events": {
+      "createEvent": "Create Event",
+      "editEvent": "Edit Event",
+      "deleteEvent": "Delete Event",
+      "eventTitle": "Event Title",
+      "eventDate": "Event Date",
+      "eventTime": "Event Time",
+      "eventDescription": "Event Description"
+    },
+    "filters": {
+      "allPosts": "All Posts",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "drafts": "Drafts"
+    }
+  },
+  "analytics": {
+    "title": "Analytics",
+    "description": "Track your content performance",
+    "metrics": {
+      "views": "Views",
+      "engagement": "Engagement",
+      "reach": "Reach",
+      "clicks": "Clicks",
+      "shares": "Shares",
+      "comments": "Comments",
+      "likes": "Likes"
+    },
+    "periods": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7Days": "Last 7 Days",
+      "last30Days": "Last 30 Days",
+      "thisMonth": "This Month",
+      "lastMonth": "Last Month",
+      "custom": "Custom Range"
+    },
+    "platforms": {
+      "all": "All Platforms",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "twitter": "Twitter",
+      "linkedin": "LinkedIn",
+      "tiktok": "TikTok"
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "personalInfo": "Personal Information",
+    "security": "Security",
+    "preferences": "Preferences",
+    "activity": "Activity",
+    "form": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+    "email": "Email",
+    "phone": "Phone",
+      "company": "Company",
+      "website": "Website",
+      "bio": "Biography",
+      "avatar": "Profile Picture"
+    },
+    "actions": {
+      "updateProfile": "Update Profile",
+      "changePassword": "Change Password",
+      "deleteAccount": "Delete Account",
+      "exportData": "Export Data"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "general": "General",
+    "notifications": "Notifications",
+    "account": "Account",
+    "integrations": "Integrations",
+    "appearance": "Appearance",
+    "language": "Language",
+    "timezone": "Timezone",
+    "currency": "Currency",
+    "notifications": {
+      "email": "Email Notifications",
+      "push": "Push Notifications",
+      "sms": "SMS Notifications",
+      "postPublished": "Post Published",
+      "engagement": "High Engagement",
+      "mentions": "Mentions",
+      "weeklyReport": "Weekly Report"
+    }
+  },
+  "subscription": {
+    "title": "Subscription",
+    "currentPlan": "Current Plan",
+    "planDetails": "Plan Details",
+    "billing": "Billing",
+    "usage": "Usage",
+    "limits": "Limits",
+    "upgrade": "Upgrade Plan",
+    "downgrade": "Downgrade Plan",
+    "cancel": "Cancel Subscription",
+  "plans": {
+    "free": "Free",
+      "pro": "Pro",
+      "business": "Business",
+      "enterprise": "Enterprise"
+    }
+  },
+  "media": {
+    "title": "Media Library",
+    "upload": "Upload Media",
+    "organize": "Organize",
+    "search": "Search Media",
+    "filters": {
+      "all": "All Media",
+      "images": "Images",
+      "videos": "Videos",
+      "documents": "Documents"
+    },
+    "actions": {
+      "download": "Download",
+      "share": "Share",
+      "delete": "Delete",
+      "edit": "Edit",
+      "move": "Move to Folder"
+    }
+  },
+  "templates": {
+    "title": "Content Templates",
+    "create": "Create Template",
+    "categories": {
+      "social": "Social Media",
+      "blog": "Blog Posts",
+      "email": "Email Marketing",
+      "ads": "Advertising"
+    },
+    "actions": {
+      "use": "Use Template",
+      "edit": "Edit Template",
+      "duplicate": "Duplicate",
+      "delete": "Delete"
+    }
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "create": "Create Campaign",
+  "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "paused": "Paused",
+      "completed": "Completed"
+    },
+    "metrics": {
+      "reach": "Reach",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "conversions": "Conversions",
+      "roi": "ROI"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark All as Read",
+    "newComment": "New comment",
+    "postPublished": "Post published successfully",
+    "goalReached": "Goal reached",
+    "linkedinComment": "Your LinkedIn post received a comment",
+    "facebookPublished": "Your Facebook content was published",
+    "viewsMilestone": "You reached 1000 views this month"
+  },
+  "errors": {
+    "general": "Something went wrong",
+    "network": "Network error. Please check your connection.",
+    "unauthorized": "You are not authorized to perform this action.",
+    "notFound": "The requested resource was not found.",
+    "validation": "Please check your input and try again.",
+    "server": "Server error. Please try again later."
+  },
+  "success": {
+    "saved": "Changes saved successfully",
+    "created": "Item created successfully",
+    "updated": "Item updated successfully",
+    "deleted": "Item deleted successfully",
+    "published": "Post published successfully",
+    "scheduled": "Post scheduled successfully"
+  },
+  "marketing": {
+    "nav": {
+      "features": "Features",
+      "pricing": "Pricing", 
+      "about": "About",
+      "blog": "Blog",
+      "contact": "Contact",
+      "login": "Sign In",
+      "register": "Get Started",
+      "faq": "FAQ"
+    },
+    "hero": {
+      "title": "Automate Your Social Media Content",
+      "subtitle": "Create, schedule, and manage your social media posts with the power of AI",
+      "cta_primary": "Start Free Trial",
+      "cta_secondary": "Watch Demo"
+    },
+    "features": {
+      "title": "Powerful Features",
+      "subtitle": "Everything you need to manage your social media presence",
+      "ai_content": {
+        "title": "AI-Powered Content",
+        "description": "Generate engaging posts with artificial intelligence"
+      },
+      "scheduling": {
+        "title": "Smart Scheduling",
+        "description": "Schedule posts at optimal times for maximum engagement"
+      },
+      "analytics": {
+        "title": "Advanced Analytics",
+        "description": "Track performance and optimize your strategy"
+      }
+    },
+    "pricing": {
+      "title": "Simple, Transparent Pricing",
+      "subtitle": "Choose the plan that fits your needs",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "save": "Save {percentage}%"
+    },
+    "footer": {
+      "company": "Company",
+      "product": "Product",
+      "support": "Support",
+      "legal": "Legal",
+      "copyright": "© 2024 Publimatik. All rights reserved."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign In",
+      "subtitle": "Sign in to your Publimatik account",
+      "email_label": "Email address",
+      "email_placeholder": "your@email.com",
+      "password_label": "Password",
+      "password_placeholder": "••••••••",
+      "submit_button": "Sign In",
+      "loading": "Signing in...",
+      "demo_title": "🧪 Demo account",
+      "demo_email": "Email:",
+      "demo_password": "Password:",
+      "demo_note": "(Other accepted passwords: admin123, admin123!)",
+      "no_account": "Don't have an account?",
+      "register_link": "Sign up",
+      "error_title": "Sign in error",
+      "forgot_password": "Forgot your password?"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Create your Publimatik account",
+      "name_label": "Full name",
+      "name_placeholder": "John Doe",
+      "email_label": "Email address",
+      "email_placeholder": "your@email.com",
+      "password_label": "Password",
+      "password_placeholder": "••••••••",
+      "confirm_password_label": "Confirm password",
+      "confirm_password_placeholder": "••••••••",
+      "submit_button": "Create Account",
+      "loading": "Creating account...",
+      "have_account": "Already have an account?",
+      "login_link": "Sign in",
+      "terms_agree": "By creating an account, you agree to our",
+      "terms_link": "Terms of Service",
+      "privacy_link": "Privacy Policy"
+    },
+    "validation": {
+      "email_required": "Email is required",
+      "email_invalid": "Invalid email address",
+      "password_required": "Password is required",
+      "password_min": "Password must be at least 8 characters",
+      "name_required": "Name is required",
+      "passwords_match": "Passwords must match"
+    },
+    "errors": {
+      "invalid_credentials": "Invalid email or password",
+      "server_error": "Internal server error",
+      "network_error": "Unable to connect to server",
+      "unknown_error": "An unexpected error occurred"
+    }
+  },
+  "pages": {
+    "dashboard": {
+      "welcome": "Welcome, {name}!",
+      "create_post": "Create Post",
+      "ai_suggestions": "AI Suggestions",
+      "generate_ideas": "Generate Ideas"
+    },
+    "ai_assistant": {
+      "title": "Creative AI Assistant",
+      "subtitle": "Ready to create exceptional content",
+      "welcome_message": "Hello! I'm your AI assistant for content creation. How can I help you today?",
+      "online": "Online",
+      "new_chat": "New chat",
+      "conversation": "Conversation",
+      "ai_active": "AI Active",
+      "real_time": "Real time",
+      "generating": "The assistant is thinking...",
+      "placeholder": "Type your message here... ✨",
+      "quick_actions_title": "Quick actions",
+      "your_stats": "Your statistics",
+      "quick_actions": {
+        "linkedin_ideas": {
+          "title": "LinkedIn Post Ideas",
+          "description": "Generate 5 LinkedIn post ideas on digital marketing"
+        },
+        "improve_text": {
+          "title": "Improve Text",
+          "description": "Optimize the style and impact of your existing content"
+        },
+        "analyze_trends": {
+          "title": "Analyze Trends",
+          "description": "Identify trends in your industry"
+        },
+        "content_planning": {
+          "title": "Create Planning",
+          "description": "Plan your content for the upcoming weeks"
+        }
+      },
+      "send": "Send",
+      "recent_activity": "Recent Activity",
+      "conversation_starters": "Conversation Starters"
+    },
+    "ideas": {
+      "title": "Idea Generator",
+      "subtitle": "Discover creative ideas for your content",
+      "sector_placeholder": "Industry",
+      "content_type_placeholder": "Content Type",
+      "generate_button": "Generate Ideas",
+      "generating": "Generating ideas...",
+      "difficulty": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "advanced": "Advanced"
+      },
+      "engagement": "Engagement",
+      "suggestions": {
+        "behind_scenes": {
+          "title": "Show behind the scenes of your company",
+          "content": "Show the human side of your company by sharing authentic moments of your team at work. This creates closeness with your audience.",
+          "category": "Behind the Scenes"
+        },
+        "engage_audience": {
+          "title": "Ask an engaging question to your audience",
+          "content": "Engage your community by asking a relevant question that encourages them to share their experience. Use polls to increase interaction.",
+          "category": "Engagement"
+        },
+        "expert_tip": {
+          "title": "Share an expert tip from your profession",
+          "content": "Share your expertise by giving practical advice that your audience can apply immediately. Add an infographic for more impact.",
+          "category": "Expertise"
+        },
+        "tutorial": {
+          "title": "Create a step-by-step tutorial",
+          "content": "Break down a complex process into simple steps. Use the carousel format to explain each step with clear visuals.",
+          "category": "Education"
+        },
+        "testimonial": {
+          "title": "Customer testimonial with emotional impact",
+          "content": "Share the story of a satisfied customer by emphasizing the transformation brought by your product or service.",
+          "category": "Testimonial"
+        }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Configure your application and integrations",
+      "save": "Save",
+      "general": {
+        "title": "General",
+        "language": "Language",
+        "theme": "Theme",
+        "notifications": "Notifications",
+        "auto_save": "Auto Save",
+        "receive_notifications": "Receive notifications for important events",
+        "auto_save_changes": "Automatically save your changes"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "email_notifications": "Email notifications",
+        "push_notifications": "Push notifications",
+        "marketing_emails": "Marketing emails"
+      },
+      "account": {
+        "title": "Account",
+        "profile": "Profile",
+        "password": "Password",
+        "subscription": "Subscription"
+      },
+      "subscription": {
+      "title": "Subscription Management",
+        "current_plan": "Current Plan",
+        "billing_cycle": "Billing Cycle",
+        "next_billing": "Next Billing",
+        "change_plan": "Change Plan",
+        "cancel_subscription": "Cancel Subscription"
+      },
+      "integrations": {
+        "title": "Integrations",
+        "connect": "Connect",
+        "connected": "Connected",
+        "disconnect": "Disconnect"
+      },
+      "features": {
+        "title": "Features",
+        "enable": "Enable",
+        "disable": "Disable"
+      },
+      "security": {
+        "title": "Security",
+        "two_factor": "Two-Factor Authentication",
+        "change_password": "Change Password",
+        "active_sessions": "Active Sessions"
+      },
+      "roles_permissions": {
+        "title": "Roles & Permissions",
+        "manage_roles": "Manage Roles",
+        "user_permissions": "User Permissions"
+    },
+    "plans": {
+        "title": "Subscription Plans",
+        "current": "Current",
+        "upgrade": "Upgrade",
+        "downgrade": "Downgrade"
+      },
+      "translations": {
+        "title": "Translations",
+        "manage": "Manage Translations",
+        "languages": "Available Languages"
+      },
+      "appearance": {
+        "title": "Appearance",
+        "theme_preference": "Theme Preference",
+        "customize": "Customize"
+      },
+      "administration": {
+        "title": "Administration",
+        "user_management": "User Management",
+        "system_settings": "System Settings"
+      },
+      "system": {
+        "title": "System",
+        "version": "Version",
+        "updates": "Updates",
+        "maintenance": "Maintenance"
+      },
+      "monitoring": {
+        "title": "Monitoring",
+        "system_health": "System Health",
+        "performance": "Performance"
+      },
+      "advanced_security": {
+        "title": "Advanced Security",
+        "audit_logs": "Audit Logs",
+        "security_policies": "Security Policies"
+      }
+    },
+    "stats": {
+      "total_posts": "Total Posts",
+      "scheduled_posts": "Scheduled Posts",
+      "published_posts": "Published Posts",
+      "draft_posts": "Drafts",
+      "global_performance": "Global Performance",
+      "engagement_rate": "Engagement Rate",
+      "reach": "Reach",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "shares": "Shares",
+      "comments": "Comments",
+      "likes": "Likes"
+    },
+    "activity": {
+      "late_post": "Late post for publication",
+      "new_update": "New update available",
+      "new_products": "New products online",
+      "published_on": "Published on",
+      "to_publish": "To publish",
+      "published": "Published"
+    }
+  },
+  "posts": {
+    "title": "Posts",
+    "subtitle": "Manage your social media publications",
+    "new_post": "New post",
+    "create_first": "Create my first post",
+    "search_placeholder": "Search posts...",
+    "all_status": "All statuses",
+    "no_posts": "No posts found",
+    "no_posts_filter": "No posts match your criteria",
+    "no_posts_create": "Start by creating your first post",
+    "api_error_fallback": "Unable to load posts from API, demo data used",
+    "connection_error": "Connection error, demo data used",
+    "delete_success": "Post deleted successfully",
+    "delete_error": "Error deleting post",
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "failed": "Failed"
+    },
+    "loading_message": "Loading your publications",
+    "demo_notice": "This page uses demo data. In a production environment, data would be retrieved from your API.",
+    "edit_post": "Edit post",
+    "create_post": "Create new post",
+    "edit_description": "Edit the details of your publication",
+    "create_description": "Create a new publication for your social networks",
+    "form": {
+      "title": "Title",
+      "title_placeholder": "Enter your post title",
+      "content": "Content",
+      "content_placeholder": "Write your publication content...",
+      "platforms": "Platforms", 
+      "platforms_required": "Select at least one platform",
+      "scheduled_date": "Publication date",
+      "status": "Status"
+    },
+    "confirm_delete": "Are you sure you want to delete this post?"
+  },
+  "auth": {
+    "required": "Authentication required"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "export": "Export",
+    "import": "Import",
+    "close": "Close",
+    "open": "Open",
+    "next": "Next",
+    "previous": "Previous",
+    "confirm": "Confirm",
+    "yes": "Yes",
+    "no": "No",
+    "success": "Success",
+    "error": "Error",
+    "warning": "Warning",
+    "info": "Information",
+    "welcome": "Welcome",
+    "welcome_default": "Welcome to your dashboard 👋",
+    "subtitle": "Manage your account and customize your settings",
+    "insights": {
+      "title": "AI Insights",
+      "linkedin_performance": "Your LinkedIn posts generate 40% more engagement than average",
+      "best_time": "Best time to post: Tuesday at 2:30 PM",
+      "tips_performance": "Your \"Tips\" content performs 2x better"
+    },
+    "quick_actions": {
+      "title": "Quick Actions",
+      "new_post": "New post",
+      "schedule": "Schedule"
+    },
+    "switch_to": "Switch to",
+    "retry": "Retry",
+    "saving": "Saving...",
+    "save_changes": "Save Changes",
+    "create": "Create"
+  }
+}

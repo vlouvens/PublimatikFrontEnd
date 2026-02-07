@@ -1,0 +1,24 @@
+/* Progress bar styles for password strength */
+.password-progress-bar {
+  transition: width 0.3s ease;
+}
+
+.password-progress-20 {
+  width: 20%;
+}
+
+.password-progress-40 {
+  width: 40%;
+}
+
+.password-progress-60 {
+  width: 60%;
+}
+
+.password-progress-80 {
+  width: 80%;
+}
+
+.password-progress-100 {
+  width: 100%;
+}

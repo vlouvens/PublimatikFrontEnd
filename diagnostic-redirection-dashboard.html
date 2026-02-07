@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Diagnostic Redirection Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            padding: 30px;
+        }
+        .test-section {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .success { border-left: 4px solid #28a745; background: #d4edda; }
+        .warning { border-left: 4px solid #ffc107; background: #fff3cd; }
+        .error { border-left: 4px solid #dc3545; background: #f8d7da; }
+        .info { border-left: 4px solid #17a2b8; background: #d1ecf1; }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover { background: #0056b3; }
+        button.success { background: #28a745; }
+        button.warning { background: #ffc107; color: #212529; }
+        button.danger { background: #dc3545; }
+        
+        .log {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background: #28a745; }
+        .status-warning { background: #ffc107; }
+        .status-error { background: #dc3545; }
+        .status-info { background: #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Diagnostic Redirection Dashboard</h1>
+            <p>Outil expert pour diagnostiquer les problèmes de redirection après connexion</p>
+        </div>
+        
+        <div class="content">
+            <!-- État des Cookies -->
+            <div class="test-section">
+                <h3>🍪 État des Cookies d'Authentification</h3>
+                <div id="cookies-status"></div>
+                <button onclick="checkCookies()">🔍 Vérifier les Cookies</button>
+                <button onclick="clearCookies()" class="danger">🗑️ Effacer les Cookies</button>
+            </div>
+
+            <!-- Test de Connexion -->
+            <div class="test-section">
+                <h3>🔐 Test de Connexion API</h3>
+                <div id="login-status"></div>
+                <button onclick="testLogin()">🚀 Tester Connexion Admin</button>
+                <div class="log" id="login-log"></div>
+            </div>
+
+            <!-- Test de Redirection -->
+            <div class="test-section">
+                <h3>🔄 Test de Redirection</h3>
+                <div id="redirect-status"></div>
+                <button onclick="testRedirection()">↪️ Tester Redirection Dashboard</button>
+                <button onclick="forceRedirection()" class="success">🎯 Forcer Redirection</button>
+                <div class="log" id="redirect-log"></div>
+            </div>
+
+            <!-- Diagnostic Middleware -->
+            <div class="test-section">
+                <h3>🛡️ Diagnostic Middleware</h3>
+                <div id="middleware-status"></div>
+                <button onclick="testMiddleware()">🔍 Tester Middleware</button>
+                <div class="log" id="middleware-log"></div>
+            </div>
+
+            <!-- Actions Correctives -->
+            <div class="test-section">
+                <h3>🔧 Actions Correctives</h3>
+                <button onclick="fullLoginTest()" class="success">🎯 Test Complet Login + Redirection</button>
+                <button onclick="debugRedirection()" class="warning">🐛 Debug Redirection Avancé</button>
+                <div class="log" id="actions-log"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let logBuffer = [];
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            console.log(logEntry);
+            logBuffer.push({ message: logEntry, type });
+        }
+
+        function updateLog(elementId) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = logBuffer.slice(-10).map(entry => 
+                `<div style="color: ${getLogColor(entry.type)}">${entry.message}</div>`
+            ).join('');
+            element.scrollTop = element.scrollHeight;
+        }
+
+        function getLogColor(type) {
+            switch(type) {
+                case 'success': return '#2ecc71';
+                case 'warning': return '#f39c12';
+                case 'error': return '#e74c3c';
+                default: return '#ecf0f1';
+            }
+        }
+
+        function updateStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            const statusClass = `status-${type}`;
+            element.innerHTML = `<span class="status-indicator ${statusClass}"></span>${message}`;
+        }
+
+        function checkCookies() {
+            log('🔍 Vérification des cookies d\'authentification...');
+            
+            const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+                const [key, value] = cookie.trim().split('=');
+                acc[key] = value;
+                return acc;
+            }, {});
+
+            const accessToken = cookies.access_token;
+            const refreshToken = cookies.refresh_token;
+
+            if (accessToken) {
+                log(`✅ Cookie access_token trouvé: ${accessToken.substring(0, 20)}...`, 'success');
+                
+                // Décoder le JWT pour voir les informations
+                try {
+                    const payload = JSON.parse(atob(accessToken.split('.')[1]));
+                    log(`📋 Payload JWT: ${JSON.stringify(payload, null, 2)}`, 'info');
+                    
+                    const now = Math.floor(Date.now() / 1000);
+                    if (payload.exp && payload.exp > now) {
+                        log(`✅ Token valide, expire le ${new Date(payload.exp * 1000).toLocaleString()}`, 'success');
+                        updateStatus('cookies-status', 'Cookies d\'authentification valides', 'success');
+                    } else {
+                        log(`❌ Token expiré le ${new Date(payload.exp * 1000).toLocaleString()}`, 'error');
+                        updateStatus('cookies-status', 'Token d\'authentification expiré', 'error');
+                    }
+                } catch (e) {
+                    log(`❌ Erreur de décodage du JWT: ${e.message}`, 'error');
+                    updateStatus('cookies-status', 'Token d\'authentification invalide', 'error');
+                }
+            } else {
+                log('❌ Aucun cookie access_token trouvé', 'error');
+                updateStatus('cookies-status', 'Aucun cookie d\'authentification', 'error');
+            }
+
+            if (refreshToken) {
+                log(`✅ Cookie refresh_token trouvé`, 'success');
+            } else {
+                log('⚠️ Aucun cookie refresh_token trouvé', 'warning');
+            }
+
+            updateLog('login-log');
+        }
+
+        async function testLogin() {
+            log('🚀 Test de connexion avec l\'API...');
+            logBuffer = [];
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@publimatik.com',
+                        password: 'admin123'
+                    })
+                });
+
+                log(`📡 Réponse API: ${response.status} ${response.statusText}`);
+
+                const data = await response.json();
+                log(`📋 Données reçues: ${JSON.stringify(data, null, 2)}`);
+
+                if (response.ok && data.success) {
+                    log('✅ Connexion réussie !', 'success');
+                    updateStatus('login-status', 'Connexion API réussie', 'success');
+                    
+                    // Vérifier si les cookies ont été définis
+                    setTimeout(() => {
+                        checkCookies();
+                        log('🔄 Tentative de redirection vers /dashboard...');
+                        // Ne pas rediriger automatiquement, laisser l'utilisateur tester
+                    }, 1000);
+                } else {
+                    log(`❌ Échec de connexion: ${data.error || 'Erreur inconnue'}`, 'error');
+                    updateStatus('login-status', `Échec de connexion: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Erreur réseau: ${error.message}`, 'error');
+                updateStatus('login-status', `Erreur réseau: ${error.message}`, 'error');
+            }
+
+            updateLog('login-log');
+        }
+
+        function testRedirection() {
+            log('🔄 Test de redirection vers /dashboard...');
+            logBuffer = [];
+
+            // Vérifier d'abord les cookies
+            checkCookies();
+            
+            log('📍 URL actuelle: ' + window.location.href);
+            log('🎯 Tentative de redirection vers /dashboard...');
+            
+            // Simuler la logique de redirection
+            setTimeout(() => {
+                log('⏳ Redirection en cours... (simulation du délai de 500ms)');
+                updateLog('redirect-log');
+                
+                setTimeout(() => {
+                    log('🚀 Exécution de window.location.href = "/dashboard"');
+                    updateLog('redirect-log');
+                    // Commenter la ligne suivante pour éviter la redirection réelle pendant les tests
+                    // window.location.href = '/dashboard';
+                    log('ℹ️ Redirection simulée (décommentez pour redirection réelle)');
+                    updateStatus('redirect-status', 'Test de redirection simulé', 'info');
+                    updateLog('redirect-log');
+                }, 500);
+            }, 100);
+        }
+
+        function forceRedirection() {
+            log('🎯 Redirection forcée vers /dashboard...');
+            updateStatus('redirect-status', 'Redirection forcée en cours', 'warning');
+            window.location.href = '/dashboard';
+        }
+
+        async function testMiddleware() {
+            log('🛡️ Test du middleware...');
+            logBuffer = [];
+
+            try {
+                // Test d'accès au dashboard sans redirection
+                const response = await fetch('/dashboard', {
+                    method: 'HEAD',
+                    redirect: 'manual'
+                });
+
+                log(`📡 Réponse middleware: ${response.status} ${response.statusText}`);
+
+                if (response.status === 0 || response.type === 'opaqueredirect') {
+                    log('🔄 Middleware a effectué une redirection', 'info');
+                    updateStatus('middleware-status', 'Middleware redirige (normal si non connecté)', 'warning');
+                } else if (response.ok) {
+                    log('✅ Accès autorisé au dashboard', 'success');
+                    updateStatus('middleware-status', 'Accès autorisé au dashboard', 'success');
+                } else {
+                    log(`❌ Accès refusé: ${response.status}`, 'error');
+                    updateStatus('middleware-status', `Accès refusé: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                log(`❌ Erreur test middleware: ${error.message}`, 'error');
+                updateStatus('middleware-status', `Erreur middleware: ${error.message}`, 'error');
+            }
+
+            updateLog('middleware-log');
+        }
+
+        async function fullLoginTest() {
+            log('🎯 Test complet: Login + Vérification + Redirection...');
+            logBuffer = [];
+
+            // Étape 1: Effacer les cookies existants
+            clearCookies();
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Étape 2: Test de connexion
+            await testLogin();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // Étape 3: Vérification des cookies
+            checkCookies();
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Étape 4: Test du middleware
+            await testMiddleware();
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // Étape 5: Redirection finale
+            log('🎯 Test complet terminé. Redirection dans 3 secondes...');
+            updateLog('actions-log');
+            
+            setTimeout(() => {
+                log('🚀 Redirection vers /dashboard...');
+                updateLog('actions-log');
+                window.location.href = '/dashboard';
+            }, 3000);
+        }
+
+        function debugRedirection() {
+            log('🐛 Debug avancé de la redirection...');
+            logBuffer = [];
+
+            // Informations de debug
+            log(`📍 URL: ${window.location.href}`);
+            log(`📍 Pathname: ${window.location.pathname}`);
+            log(`📍 Search: ${window.location.search}`);
+            log(`📍 Hash: ${window.location.hash}`);
+            log(`🌐 User Agent: ${navigator.userAgent}`);
+            log(`🍪 Cookies: ${document.cookie}`);
+            log(`📱 Mobile: ${/Mobi|Android/i.test(navigator.userAgent)}`);
+
+            // Test de différentes méthodes de redirection
+            log('🔄 Test des méthodes de redirection...');
+            
+            const methods = [
+                () => window.location.href = '/dashboard',
+                () => window.location.assign('/dashboard'),
+                () => window.location.replace('/dashboard'),
+                () => window.open('/dashboard', '_self')
+            ];
+
+            log(`📋 ${methods.length} méthodes de redirection disponibles`);
+            log('ℹ️ Utilisez forceRedirection() pour tester');
+
+            updateLog('actions-log');
+        }
+
+        function clearCookies() {
+            log('🗑️ Effacement des cookies...');
+            
+            // Effacer les cookies d'authentification
+            document.cookie = 'access_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            document.cookie = 'refresh_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            
+            log('✅ Cookies effacés', 'success');
+            updateStatus('cookies-status', 'Cookies effacés', 'info');
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🔧 Diagnostic de redirection initialisé');
+            checkCookies();
+        });
+    </script>
+</body>
+</html>

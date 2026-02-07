@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔧 Diagnostic Expert API Port 5080</title>
+  <style>
+    body {
+      font-family: 'Consolas', 'Monaco', monospace;
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      padding-bottom: 20px;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      border-left: 4px solid #4CAF50;
+    }
+    .test-section.error {
+      border-left-color: #f44336;
+    }
+    .test-section.warning {
+      border-left-color: #ff9800;
+    }
+    .status {
+      margin: 15px 0;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .success {
+      background: rgba(76, 175, 80, 0.2);
+      border: 1px solid #4CAF50;
+      color: #a5d6a7;
+    }
+    .error {
+      background: rgba(244, 67, 54, 0.2);
+      border: 1px solid #f44336;
+      color: #ef9a9a;
+    }
+    .warning {
+      background: rgba(255, 152, 0, 0.2);
+      border: 1px solid #ff9800;
+      color: #ffcc80;
+    }
+    .info {
+      background: rgba(33, 150, 243, 0.2);
+      border: 1px solid #2196F3;
+      color: #90caf9;
+    }
+    button {
+      background: linear-gradient(45deg, #4CAF50, #45a049);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .btn-test { background: linear-gradient(45deg, #2196F3, #1976D2); }
+    .btn-fix { background: linear-gradient(45deg, #ff9800, #f57c00); }
+    .btn-validate { background: linear-gradient(45deg, #9C27B0, #7B1FA2); }
+    .config-panel {
+      background: rgba(0,0,0,0.3);
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .config-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 10px 0;
+      padding: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+    }
+    .metric {
+      display: inline-block;
+      margin: 10px;
+      padding: 15px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      text-align: center;
+      min-width: 120px;
+    }
+    .metric-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #4CAF50;
+    }
+    .metric-label {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔧 Diagnostic Expert API Port 5080</h1>
+      <p>Solution définitive pour éliminer les problèmes de configuration</p>
+    </div>
+
+    <div class="config-panel">
+      <h3>📊 Configuration Actuelle</h3>
+      <div id="config-display">
+        <div class="config-item">
+          <span>Mode d'authentification:</span>
+          <span id="auth-mode">Vérification...</span>
+        </div>
+        <div class="config-item">
+          <span>URL Backend:</span>
+          <span id="backend-url">Vérification...</span>
+        </div>
+        <div class="config-item">
+          <span>Port Backend:</span>
+          <span id="backend-port">5080</span>
+        </div>
+        <div class="config-item">
+          <span>Status API:</span>
+          <span id="api-status">Non testé</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h2>🧪 Tests de Connectivité</h2>
+      <button onclick="runFullDiagnostic()" class="btn-test">🔍 Diagnostic Complet</button>
+      <button onclick="testBackendConnectivity()" class="btn-test">🌐 Test Port 5080</button>
+      <button onclick="testAuthEndpoint()" class="btn-test">🔐 Test Auth API</button>
+      <button onclick="fixConfiguration()" class="btn-fix">🔧 Correction Auto</button>
+      <div id="test-results" class="status info">Prêt pour les tests...</div>
+    </div>
+
+    <div class="test-section">
+      <h2>📈 Métriques en Temps Réel</h2>
+      <div id="metrics">
+        <div class="metric">
+          <div class="metric-value" id="response-time">-</div>
+          <div class="metric-label">Temps Réponse (ms)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="success-rate">-</div>
+          <div class="metric-label">Taux de Succès</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="total-tests">0</div>
+          <div class="metric-label">Tests Effectués</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h2>🎯 Actions Rapides</h2>
+      <button onclick="validateFullStack()" class="btn-validate">✅ Validation Complète</button>
+      <button onclick="goToApp()" class="btn-validate">🚀 Aller à l'App</button>
+      <button onclick="generateReport()" class="btn-test">📋 Rapport Détaillé</button>
+    </div>
+
+    <div id="detailed-report" class="test-section" style="display: none;">
+      <h2>📋 Rapport Détaillé</h2>
+      <div id="report-content" class="status info"></div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND_URL = 'http://localhost:5080';
+    const FRONTEND_URL = 'http://localhost:3000';
+    
+    let metrics = {
+      totalTests: 0,
+      successfulTests: 0,
+      totalResponseTime: 0
+    };
+
+    function updateMetrics() {
+      document.getElementById('total-tests').textContent = metrics.totalTests;
+      document.getElementById('success-rate').textContent = 
+        metrics.totalTests > 0 ? Math.round((metrics.successfulTests / metrics.totalTests) * 100) + '%' : '-';
+      document.getElementById('response-time').textContent = 
+        metrics.totalTests > 0 ? Math.round(metrics.totalResponseTime / metrics.totalTests) : '-';
+    }
+
+    function logTest(success, responseTime = 0) {
+      metrics.totalTests++;
+      if (success) metrics.successfulTests++;
+      metrics.totalResponseTime += responseTime;
+      updateMetrics();
+    }
+
+    function showResult(content, type = 'info') {
+      const element = document.getElementById('test-results');
+      element.className = `status ${type}`;
+      element.textContent = content;
+    }
+
+    async function testBackendConnectivity() {
+      showResult('🔄 Test de connectivité sur le port 5080...', 'info');
+      const startTime = Date.now();
+      
+      try {
+        const response = await fetch(`${BACKEND_URL}/health`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        
+        const responseTime = Date.now() - startTime;
+        logTest(response.ok, responseTime);
+        
+        if (response.ok) {
+          showResult(`✅ Backend accessible sur port 5080!
+Status: ${response.status}
+Temps de réponse: ${responseTime}ms
+Backend opérationnel`, 'success');
+          
+          document.getElementById('api-status').textContent = '✅ Connecté';
+          document.getElementById('backend-url').textContent = BACKEND_URL;
+        } else {
+          showResult(`⚠️ Backend répond mais avec erreur:
+Status: ${response.status}
+Temps de réponse: ${responseTime}ms
+Vérifier la configuration du serveur`, 'warning');
+        }
+      } catch (error) {
+        logTest(false);
+        showResult(`❌ Impossible de se connecter au backend:
+Erreur: ${error.message}
+Port 5080 non accessible
+Vérifier que le serveur backend est démarré`, 'error');
+        
+        document.getElementById('api-status').textContent = '❌ Déconnecté';
+      }
+    }
+
+    async function testAuthEndpoint() {
+      showResult('🔄 Test de l\'endpoint d\'authentification...', 'info');
+      const startTime = Date.now();
+      
+      try {
+        const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            email: 'test@example.com',
+            password: 'invalid'
+          })
+        });
+        
+        const responseTime = Date.now() - startTime;
+        const data = await response.json().catch(() => ({}));
+        
+        if (response.status === 401 || response.status === 400) {
+          logTest(true, responseTime);
+          showResult(`✅ Endpoint d'authentification fonctionnel!
+Status: ${response.status} (attendu pour mauvais identifiants)
+Réponse: ${JSON.stringify(data, null, 2)}
+Temps de réponse: ${responseTime}ms`, 'success');
+        } else {
+          logTest(false, responseTime);
+          showResult(`⚠️ Réponse inattendue de l'API:
+Status: ${response.status}
+Réponse: ${JSON.stringify(data, null, 2)}`, 'warning');
+        }
+      } catch (error) {
+        logTest(false);
+        showResult(`❌ Erreur lors du test d'authentification:
+${error.message}`, 'error');
+      }
+    }
+
+    async function runFullDiagnostic() {
+      showResult('🔄 Diagnostic complet en cours...', 'info');
+      
+      // Test 1: Connectivité backend
+      await testBackendConnectivity();
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Test 2: Endpoint d'authentification
+      await testAuthEndpoint();
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Test 3: Frontend
+      await testFrontendConnectivity();
+      
+      showResult(`🎉 Diagnostic complet terminé!
+Consultez les métriques pour les résultats.`, 'success');
+    }
+
+    async function testFrontendConnectivity() {
+      try {
+        const response = await fetch(`${FRONTEND_URL}/api/health`, {
+          method: 'GET'
+        });
+        
+        if (response.ok) {
+          document.getElementById('auth-mode').textContent = '✅ Frontend OK';
+        }
+      } catch (error) {
+        document.getElementById('auth-mode').textContent = '❌ Frontend Error';
+      }
+    }
+
+    function fixConfiguration() {
+      showResult(`🔧 Instructions de correction automatique:
+
+1. Vérifier le fichier .env.local:
+   AUTH_MODE=backend
+   NEXT_PUBLIC_AUTH_MODE=backend
+   API_BASE_URL=http://localhost:5080
+   NEXT_PUBLIC_API_BASE_URL=http://localhost:5080
+
+2. Redémarrer le serveur Next.js:
+   npm run dev
+
+3. Vérifier que le backend est démarré sur le port 5080
+
+4. Relancer ce diagnostic`, 'warning');
+    }
+
+    async function validateFullStack() {
+      showResult('🔄 Validation complète de la stack...', 'info');
+      
+      // Tests séquentiels
+      await runFullDiagnostic();
+      
+      if (metrics.successRate >= 80) {
+        showResult(`🎉 VALIDATION RÉUSSIE!
+Configuration optimale détectée.
+Taux de succès: ${Math.round((metrics.successfulTests / metrics.totalTests) * 100)}%
+Stack prête pour la production.`, 'success');
+      } else {
+        showResult(`⚠️ Validation partielle:
+Taux de succès: ${Math.round((metrics.successfulTests / metrics.totalTests) * 100)}%
+Certains composants nécessitent une attention.`, 'warning');
+      }
+    }
+
+    function goToApp() {
+      window.open(`${FRONTEND_URL}/login`, '_blank');
+    }
+
+    function generateReport() {
+      const reportDiv = document.getElementById('detailed-report');
+      const reportContent = document.getElementById('report-content');
+      
+      const report = `RAPPORT DE DIAGNOSTIC API PORT 5080
+=====================================
+
+📊 Métriques:
+- Tests effectués: ${metrics.totalTests}
+- Taux de succès: ${Math.round((metrics.successfulTests / metrics.totalTests) * 100)}%
+- Temps de réponse moyen: ${Math.round(metrics.totalResponseTime / metrics.totalTests)}ms
+
+🔧 Configuration:
+- Backend URL: ${BACKEND_URL}
+- Frontend URL: ${FRONTEND_URL}
+- Mode: Expert
+
+📋 Recommandations:
+${metrics.successfulTests / metrics.totalTests >= 0.8 ? 
+  '✅ Configuration optimale - Aucune action requise' : 
+  '⚠️ Optimisations recommandées - Vérifier la connectivité backend'}
+
+🎯 Prochaines étapes:
+1. Tester l'authentification complète
+2. Valider les redirections
+3. Vérifier les permissions`;
+      
+      reportContent.textContent = report;
+      reportDiv.style.display = 'block';
+    }
+
+    // Auto-démarrage
+    window.onload = function() {
+      document.getElementById('backend-url').textContent = BACKEND_URL;
+      testBackendConnectivity();
+    };
+  </script>
+</body>
+</html>

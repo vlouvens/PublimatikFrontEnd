@@ -1,0 +1,197 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default("USER") // USER, ADMIN, SUPER_ADMIN
+  isActive      Boolean   @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+
+  // Relations
+  posts         Post[]
+  subscription  Subscription?
+  apiUsage      ApiUsage[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  title       String
+  content     String
+  status      String    @default("DRAFT") // DRAFT, SCHEDULED, PUBLISHED, FAILED, ARCHIVED
+  platforms   String    // JSON string for platforms array
+  tags        String?   // JSON string for tags array
+  userId      String
+  scheduledAt DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+model Subscription {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  planId           String?
+  stripeCustomerId String?  @unique
+  stripePriceId    String?
+  plan             String   @default("STARTER") // Gardé pour compatibilité
+  status           String   @default("ACTIVE")  // ACTIVE, CANCELED, INCOMPLETE, etc.
+  currentPeriodEnd DateTime?
+  trialEnd         DateTime?
+  cancelAtPeriodEnd Boolean @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planRef Plan? @relation(fields: [planId], references: [id])
+
+  @@index([planId])
+  @@index([status])
+}
+
+model ApiUsage {
+  id           String   @id @default(cuid())
+  userId       String
+  endpoint     String
+  requestCount Int      @default(1)
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ContentTemplate {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  content     String
+  category    String
+  tags        String?  // JSON string for tags array
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isPublic])
+}
+
+model Plan {
+  id               String   @id @default(cuid())
+  name             String   @unique // STARTER, PRO, BUSINESS, ENTERPRISE
+  displayName      String   // Nom affiché en français
+  displayNameEn    String   // Nom affiché en anglais
+  description      String   // Description en français
+  descriptionEn    String   // Description en anglais
+  price            Float    // Prix en euros
+  priceYearly      Float?   // Prix annuel avec réduction
+  currency         String   @default("EUR")
+  maxPosts         Int      @default(10)
+  maxScheduled     Int      @default(5)
+  maxPlatforms     Int      @default(2)
+  maxTeamMembers   Int      @default(1)
+  hasAnalytics     Boolean  @default(false)
+  hasAI            Boolean  @default(false)
+  hasAPI           Boolean  @default(false)
+  hasPriority      Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  stripePriceId    String?  @unique
+  stripePriceIdYearly String? @unique
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  subscriptions    Subscription[]
+}
+
+model SystemSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique // maintenance_mode, max_users, etc.
+  value       String
+  type        String   @default("STRING") // STRING, NUMBER, BOOLEAN, JSON
+  description String?
+  category    String   @default("GENERAL") // GENERAL, SECURITY, FEATURES, BILLING
+  isPublic    Boolean  @default(false) // Si visible par les utilisateurs
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isPublic])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  action      String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT
+  resource    String   // USER, POST, SUBSCRIPTION, PLAN, etc.
+  resourceId  String?
+  details     String?  // JSON string avec les détails
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
+}

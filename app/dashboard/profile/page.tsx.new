@@ -1,0 +1,1205 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
+import { toast } from '@/hooks/use-toast'
+import {
+  User,
+  Camera,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Settings,
+  Save,
+  Shield,
+  Activity,
+  Loader2,
+  CheckCircle,
+  Eye,
+  EyeOff,
+  Download,
+  Trash2,
+  AlertTriangle,
+  Bell,
+  Globe,
+  Clock,
+  Lock,
+  Key,
+  ToggleLeft,
+  ToggleRight,
+} from 'lucide-react'
+import { useSecurityMeasures } from '@/hooks/use-security'
+import { PasswordStrengthIndicator } from '@/components/ui/security-indicators'
+
+// Types pour les données utilisateur
+interface UserProfile {
+  id: string
+  firstName: string
+  lastName: string
+  email: string
+  avatarUrl?: string
+  phoneNumber?: string
+  bio?: string
+  location?: string
+  website?: string
+  createdAt: string
+  role: string
+}
+
+interface UserStats {
+  loginCount: number
+  lastLoginAt: string
+  registeredAt: string
+  lastPasswordChangeAt?: string
+  postCount: number
+  commentCount: number
+}
+
+interface UserPreferences {
+  theme: 'light' | 'dark' | 'system'
+  notifications: {
+    email: boolean
+    push: boolean
+    marketing: boolean
+  }
+  privacy: {
+    profileVisibility: 'public' | 'private' | 'friends'
+    activityVisibility: 'public' | 'private' | 'friends'
+  }
+  language: string
+  twoFactorEnabled: boolean
+}
+
+// Schémas de validation
+const profileSchema = z.object({
+  firstName: z
+    .string()
+    .min(1, 'Le prénom est requis')
+    .max(50, 'Le prénom ne peut pas dépasser 50 caractères'),
+  lastName: z
+    .string()
+    .min(1, 'Le nom est requis')
+    .max(50, 'Le nom ne peut pas dépasser 50 caractères'),
+  email: z.string().email('Email invalide'),
+  phoneNumber: z.string().optional(),
+  bio: z.string().max(500, 'La bio ne peut pas dépasser 500 caractères').optional(),
+  location: z.string().max(100).optional(),
+  website: z.string().max(255).url('URL invalide').optional().or(z.literal('')),
+})
+
+const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Le mot de passe actuel est requis'),
+    newPassword: z
+      .string()
+      .min(8, 'Le mot de passe doit contenir au moins 8 caractères'),
+    confirmPassword: z.string().min(1, 'La confirmation est requise'),
+  })
+  .refine(data => data.newPassword === data.confirmPassword, {
+    message: 'Les mots de passe ne correspondent pas',
+    path: ['confirmPassword'],
+  })
+
+type ProfileFormData = z.infer<typeof profileSchema>
+type PasswordFormData = z.infer<typeof passwordSchema>
+
+export default function ProfilePage() {
+  // États
+  const [activeTab, setActiveTab] = useState('info')
+  const [loading, setLoading] = useState(true)
+  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [stats, setStats] = useState<UserStats | null>(null)
+  const [preferences, setPreferences] = useState<UserPreferences | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [isTwoFactorModalOpen, setIsTwoFactorModalOpen] = useState(false)
+  const [showPassword, setShowPassword] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  })
+
+  // Hook de sécurité
+  const { validatePasswordStrength } = useSecurityMeasures()
+
+  // Formulaires
+  const profileForm = useForm<ProfileFormData>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phoneNumber: '',
+      bio: '',
+      location: '',
+      website: '',
+    },
+  })
+
+  const passwordForm = useForm<PasswordFormData>({
+    resolver: zodResolver(passwordSchema),
+  })
+
+  // Fonction pour charger les données utilisateur
+  const loadUserData = useCallback(async () => {
+    setLoading(true)
+    try {
+      // Simuler des appels API aux différents endpoints
+      // Dans une vraie implémentation, ces appels seraient aux API endpoints réels
+      const profileResponse = await fetch('/backend/api/users/me')
+      const statsResponse = await fetch('/backend/api/users/me/stats')
+      const prefsResponse = await fetch('/backend/api/users/me/preferences')
+      
+      if (!profileResponse.ok || !statsResponse.ok || !prefsResponse.ok) {
+        throw new Error('Erreur lors du chargement des données utilisateur')
+      }
+      
+      const profileData = await profileResponse.json()
+      const statsData = await statsResponse.json()
+      const prefsData = await prefsResponse.json()
+      
+      setProfile(profileData)
+      setStats(statsData)
+      setPreferences(prefsData)
+      
+      // Initialiser le formulaire avec les données du profil
+      if (profileData) {
+        profileForm.reset({
+          firstName: profileData.firstName || '',
+          lastName: profileData.lastName || '',
+          email: profileData.email || '',
+          phoneNumber: profileData.phoneNumber || '',
+          bio: profileData.bio || '',
+          location: profileData.location || '',
+          website: profileData.website || '',
+        })
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des données:', error)
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de charger les données utilisateur',
+        variant: 'destructive',
+      })
+    } finally {
+      setLoading(false)
+    }
+  }, [profileForm])
+
+  // Charger les données au montage du composant
+  useEffect(() => {
+    loadUserData()
+  }, [loadUserData])
+
+  // Gestion de la soumission du formulaire profil
+  const onProfileSubmit = async (data: ProfileFormData) => {
+    setSaving(true)
+    try {
+      const response = await fetch('/backend/api/users/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      
+      if (!response.ok) throw new Error('Erreur lors de la mise à jour du profil')
+      
+      const updatedProfile = await response.json()
+      setProfile(prevProfile => ({
+        ...prevProfile!,
+        ...updatedProfile,
+      }))
+      
+      toast({
+        title: 'Profil mis à jour',
+        description: 'Vos informations ont été enregistrées avec succès',
+      })
+    } catch (error) {
+      console.error('Erreur:', error)
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de mettre à jour votre profil',
+        variant: 'destructive',
+      })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Gestion de la soumission du mot de passe
+  const onPasswordSubmit = async (data: PasswordFormData) => {
+    setSaving(true)
+    try {
+      const response = await fetch('/backend/api/users/me/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: data.currentPassword,
+          newPassword: data.newPassword,
+        }),
+      })
+      
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.message || 'Erreur lors du changement de mot de passe')
+      }
+      
+      passwordForm.reset()
+      toast({
+        title: 'Mot de passe modifié',
+        description: 'Votre mot de passe a été changé avec succès',
+      })
+    } catch (error: any) {
+      toast({
+        title: 'Erreur',
+        description: error.message || 'Impossible de changer le mot de passe',
+        variant: 'destructive',
+      })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Gestion des préférences
+  const updatePreferences = async (key: string, value: any) => {
+    if (!preferences) return
+    
+    try {
+      // Mise à jour locale optimiste
+      setPreferences(prev => ({
+        ...prev!,
+        [key]: value,
+      }))
+      
+      // Appel API
+      const response = await fetch('/backend/api/users/me/preferences', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [key]: value }),
+      })
+      
+      if (!response.ok) throw new Error('Erreur lors de la mise à jour des préférences')
+      
+      toast({
+        title: 'Préférences mises à jour',
+        description: 'Vos préférences ont été enregistrées',
+      })
+    } catch (error) {
+      // Annuler la mise à jour locale en cas d'erreur
+      loadUserData()
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de mettre à jour vos préférences',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  // Gestion de la 2FA
+  const toggleTwoFactor = async (enable: boolean) => {
+    try {
+      const action = enable ? 'enable' : 'disable'
+      const response = await fetch(`/backend/api/users/me/two-factor/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      })
+      
+      if (!response.ok) throw new Error(`Impossible de ${enable ? 'activer' : 'désactiver'} la 2FA`)
+      
+      setIsTwoFactorModalOpen(false)
+      loadUserData() // Recharger les données pour refléter le changement
+      
+      toast({
+        title: enable ? '2FA activée' : '2FA désactivée',
+        description: enable 
+          ? 'L\'authentification à deux facteurs a été activée' 
+          : 'L\'authentification à deux facteurs a été désactivée',
+      })
+    } catch (error) {
+      toast({
+        title: 'Erreur',
+        description: 'Une erreur est survenue lors de la modification de la 2FA',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  // Exportation des données
+  const exportUserData = async () => {
+    try {
+      const response = await fetch('/backend/api/users/me/export', {
+        method: 'GET',
+      })
+      
+      if (!response.ok) throw new Error('Erreur lors de l\'exportation des données')
+      
+      const blob = await response.blob()
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `user-data-export-${new Date().toISOString().split('T')[0]}.json`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      
+      toast({
+        title: 'Exportation réussie',
+        description: 'Vos données ont été exportées avec succès',
+      })
+    } catch (error) {
+      toast({
+        title: 'Erreur',
+        description: 'Impossible d\'exporter vos données',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  // Vérification email
+  const sendVerificationEmail = async () => {
+    try {
+      const response = await fetch('/backend/api/users/me/verify-email', {
+        method: 'POST',
+      })
+      
+      if (!response.ok) throw new Error('Erreur lors de l\'envoi de l\'email de vérification')
+      
+      toast({
+        title: 'Email envoyé',
+        description: 'Un email de vérification a été envoyé à votre adresse',
+      })
+    } catch (error) {
+      toast({
+        title: 'Erreur',
+        description: 'Impossible d\'envoyer l\'email de vérification',
+        variant: 'destructive',
+      })
+    }
+  }
+
+  // Si en chargement
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <span className="ml-2">Chargement de votre profil...</span>
+      </div>
+    )
+  }
+
+  // Si erreur de chargement du profil
+  if (!profile) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen">
+        <AlertTriangle className="w-12 h-12 text-destructive mb-4" />
+        <h2 className="text-2xl font-bold mb-2">Impossible de charger votre profil</h2>
+        <p className="mb-4">Une erreur est survenue lors du chargement de vos informations</p>
+        <Button onClick={loadUserData}>Réessayer</Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="container py-8 max-w-5xl">
+      <h1 className="text-3xl font-bold mb-8">Mon Profil</h1>
+      
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid grid-cols-4 mb-8">
+          <TabsTrigger value="info">
+            <User className="mr-2 h-4 w-4" />
+            Informations
+          </TabsTrigger>
+          <TabsTrigger value="security">
+            <Shield className="mr-2 h-4 w-4" />
+            Sécurité
+          </TabsTrigger>
+          <TabsTrigger value="preferences">
+            <Settings className="mr-2 h-4 w-4" />
+            Préférences
+          </TabsTrigger>
+          <TabsTrigger value="data">
+            <Activity className="mr-2 h-4 w-4" />
+            Activité & Données
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Onglet Informations Personnelles */}
+        <TabsContent value="info">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Carte Profil */}
+            <Card className="md:col-span-3">
+              <CardHeader>
+                <CardTitle>Informations Personnelles</CardTitle>
+                <CardDescription>
+                  Gérez vos informations personnelles et votre profil public
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col md:flex-row gap-8">
+                  {/* Avatar et infos rapides */}
+                  <div className="flex flex-col items-center space-y-4 min-w-[200px]">
+                    <div className="relative">
+                      <Avatar className="h-24 w-24 border border-border">
+                        <AvatarImage src={profile.avatarUrl} />
+                        <AvatarFallback className="text-lg">
+                          {profile.firstName?.[0]}{profile.lastName?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <Button size="icon" variant="outline" className="absolute bottom-0 right-0 rounded-full h-8 w-8">
+                        <Camera className="h-4 w-4" />
+                        <span className="sr-only">Changer la photo</span>
+                      </Button>
+                    </div>
+                    <div className="text-center">
+                      <h3 className="font-semibold text-lg">{profile.firstName} {profile.lastName}</h3>
+                      <p className="text-muted-foreground text-sm">{profile.email}</p>
+                      <Badge variant="outline" className="mt-2">{profile.role}</Badge>
+                    </div>
+                  </div>
+
+                  {/* Formulaire */}
+                  <div className="flex-1">
+                    <Form {...profileForm}>
+                      <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={profileForm.control}
+                            name="firstName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Prénom</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Votre prénom" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          
+                          <FormField
+                            control={profileForm.control}
+                            name="lastName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Nom</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Votre nom" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={profileForm.control}
+                            name="email"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Email</FormLabel>
+                                <FormControl>
+                                  <div className="flex">
+                                    <Input placeholder="votre.email@exemple.com" {...field} />
+                                    <Button 
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={sendVerificationEmail}
+                                      className="ml-2 whitespace-nowrap"
+                                    >
+                                      Vérifier
+                                    </Button>
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          
+                          <FormField
+                            control={profileForm.control}
+                            name="phoneNumber"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Téléphone</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="+33 1 23 45 67 89" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <FormField
+                          control={profileForm.control}
+                          name="bio"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Bio</FormLabel>
+                              <FormControl>
+                                <Textarea 
+                                  placeholder="Quelques mots à propos de vous..." 
+                                  {...field} 
+                                  rows={3}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={profileForm.control}
+                            name="location"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Localisation</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <MapPin className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                    <Input placeholder="Paris, France" className="pl-8" {...field} />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          
+                          <FormField
+                            control={profileForm.control}
+                            name="website"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Site Web</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Globe className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                    <Input placeholder="https://votresite.com" className="pl-8" {...field} />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        
+                        <div className="flex justify-end">
+                          <Button type="submit" disabled={saving}>
+                            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Enregistrer
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Onglet Sécurité */}
+        <TabsContent value="security">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Changer le mot de passe */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Changer le mot de passe</CardTitle>
+                <CardDescription>
+                  Mettez à jour votre mot de passe pour sécuriser votre compte
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...passwordForm}>
+                  <form onSubmit={passwordForm.handleSubmit(onPasswordSubmit)} className="space-y-4">
+                    <FormField
+                      control={passwordForm.control}
+                      name="currentPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mot de passe actuel</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Input 
+                                type={showPassword.current ? "text" : "password"} 
+                                {...field} 
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3"
+                                onClick={() => setShowPassword(prev => ({ ...prev, current: !prev.current }))}
+                              >
+                                {showPassword.current ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                <span className="sr-only">
+                                  {showPassword.current ? "Masquer" : "Afficher"}
+                                </span>
+                              </Button>
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={passwordForm.control}
+                      name="newPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nouveau mot de passe</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Input 
+                                type={showPassword.new ? "text" : "password"} 
+                                {...field} 
+                                onChange={(e) => {
+                                  field.onChange(e)
+                                  validatePasswordStrength(e.target.value)
+                                }}
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3"
+                                onClick={() => setShowPassword(prev => ({ ...prev, new: !prev.new }))}
+                              >
+                                {showPassword.new ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                <span className="sr-only">
+                                  {showPassword.new ? "Masquer" : "Afficher"}
+                                </span>
+                              </Button>
+                            </div>
+                          </FormControl>
+                          {field.value && <PasswordStrengthIndicator password={field.value} />}
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={passwordForm.control}
+                      name="confirmPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Confirmer le mot de passe</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <Input 
+                                type={showPassword.confirm ? "text" : "password"} 
+                                {...field} 
+                              />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="absolute right-0 top-0 h-full px-3"
+                                onClick={() => setShowPassword(prev => ({ ...prev, confirm: !prev.confirm }))}
+                              >
+                                {showPassword.confirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                <span className="sr-only">
+                                  {showPassword.confirm ? "Masquer" : "Afficher"}
+                                </span>
+                              </Button>
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <Button type="submit" className="w-full" disabled={saving}>
+                      {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      Changer le mot de passe
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+
+            {/* Authentification à deux facteurs */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Authentification à deux facteurs</CardTitle>
+                <CardDescription>
+                  Ajoutez une couche de sécurité supplémentaire à votre compte
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center gap-4">
+                <div className="border rounded-full p-4 bg-muted/20">
+                  {preferences?.twoFactorEnabled ? (
+                    <Shield className="h-12 w-12 text-primary" />
+                  ) : (
+                    <Lock className="h-12 w-12 text-muted-foreground" />
+                  )}
+                </div>
+                
+                <div className="text-center">
+                  <h3 className="font-semibold text-lg">
+                    {preferences?.twoFactorEnabled ? 
+                      '2FA est activée' : 
+                      'Protection supplémentaire non activée'
+                    }
+                  </h3>
+                  <p className="text-muted-foreground text-sm mt-1">
+                    {preferences?.twoFactorEnabled ? 
+                      'Votre compte est protégé par une authentification à deux facteurs' : 
+                      'Sécurisez votre compte avec une authentification à deux facteurs'
+                    }
+                  </p>
+                </div>
+                
+                <Button 
+                  variant={preferences?.twoFactorEnabled ? "destructive" : "default"}
+                  onClick={() => setIsTwoFactorModalOpen(true)}
+                  className="mt-4"
+                >
+                  {preferences?.twoFactorEnabled ? (
+                    <>
+                      <ToggleLeft className="mr-2 h-4 w-4" />
+                      Désactiver la 2FA
+                    </>
+                  ) : (
+                    <>
+                      <ToggleRight className="mr-2 h-4 w-4" />
+                      Activer la 2FA
+                    </>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+            
+            {/* Modal 2FA */}
+            <Dialog open={isTwoFactorModalOpen} onOpenChange={setIsTwoFactorModalOpen}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    {preferences?.twoFactorEnabled ? 'Désactiver la 2FA' : 'Activer la 2FA'}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {preferences?.twoFactorEnabled ? 
+                      'Êtes-vous sûr de vouloir désactiver l\'authentification à deux facteurs ?' : 
+                      'Activez l\'authentification à deux facteurs pour renforcer la sécurité de votre compte'
+                    }
+                  </DialogDescription>
+                </DialogHeader>
+                
+                {preferences?.twoFactorEnabled ? (
+                  <div className="flex flex-col gap-4">
+                    <div className="p-3 bg-destructive/10 text-destructive rounded-md text-sm">
+                      <AlertTriangle className="h-4 w-4 inline-block mr-2" />
+                      Désactiver la 2FA rendra votre compte plus vulnérable
+                    </div>
+                    
+                    <p>Êtes-vous certain de vouloir continuer ?</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="p-3 bg-primary/10 text-primary rounded-md text-sm">
+                      <Key className="h-4 w-4 inline-block mr-2" />
+                      Vous recevrez un code par email à chaque connexion
+                    </div>
+                    
+                    <ol className="list-decimal pl-4 space-y-2">
+                      <li>Nous vous enverrons un code par email</li>
+                      <li>Vous devrez entrer ce code en plus de votre mot de passe</li>
+                      <li>Cela protège votre compte même si votre mot de passe est compromis</li>
+                    </ol>
+                  </div>
+                )}
+                
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsTwoFactorModalOpen(false)}>
+                    Annuler
+                  </Button>
+                  <Button 
+                    variant={preferences?.twoFactorEnabled ? "destructive" : "default"}
+                    onClick={() => toggleTwoFactor(!preferences?.twoFactorEnabled)}
+                  >
+                    {preferences?.twoFactorEnabled ? 'Désactiver' : 'Activer'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </TabsContent>
+
+        {/* Onglet Préférences */}
+        <TabsContent value="preferences">
+          <Card>
+            <CardHeader>
+              <CardTitle>Paramètres & Préférences</CardTitle>
+              <CardDescription>
+                Personnalisez votre expérience sur la plateforme
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-8">
+              {/* Interface */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Interface</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="theme" className="text-base">Thème</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Choisissez l'apparence de l'interface
+                      </p>
+                    </div>
+                    <Select
+                      value={preferences?.theme || 'system'}
+                      onValueChange={(value) => updatePreferences('theme', value)}
+                    >
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Thème" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="light">Clair</SelectItem>
+                        <SelectItem value="dark">Sombre</SelectItem>
+                        <SelectItem value="system">Système</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="language" className="text-base">Langue</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Langue d'affichage de l'interface
+                      </p>
+                    </div>
+                    <Select
+                      value={preferences?.language || 'fr'}
+                      onValueChange={(value) => updatePreferences('language', value)}
+                    >
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Langue" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="fr">Français</SelectItem>
+                        <SelectItem value="en">English</SelectItem>
+                        <SelectItem value="es">Español</SelectItem>
+                        <SelectItem value="de">Deutsch</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+              
+              <Separator />
+              
+              {/* Notifications */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Notifications</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="email-notif" className="text-base">Notifications par email</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Recevez des mises à jour sur votre activité par email
+                      </p>
+                    </div>
+                    <Switch
+                      id="email-notif"
+                      checked={preferences?.notifications?.email || false}
+                      onCheckedChange={(checked) => 
+                        updatePreferences('notifications', {
+                          ...preferences?.notifications,
+                          email: checked
+                        })
+                      }
+                    />
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="push-notif" className="text-base">Notifications push</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Recevez des alertes directement dans votre navigateur
+                      </p>
+                    </div>
+                    <Switch
+                      id="push-notif"
+                      checked={preferences?.notifications?.push || false}
+                      onCheckedChange={(checked) => 
+                        updatePreferences('notifications', {
+                          ...preferences?.notifications,
+                          push: checked
+                        })
+                      }
+                    />
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="marketing-notif" className="text-base">Communications marketing</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Recevez des offres spéciales et des nouvelles fonctionnalités
+                      </p>
+                    </div>
+                    <Switch
+                      id="marketing-notif"
+                      checked={preferences?.notifications?.marketing || false}
+                      onCheckedChange={(checked) => 
+                        updatePreferences('notifications', {
+                          ...preferences?.notifications,
+                          marketing: checked
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              <Separator />
+              
+              {/* Confidentialité */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Confidentialité</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="profile-visibility" className="text-base">Visibilité du profil</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Contrôlez qui peut voir votre profil
+                      </p>
+                    </div>
+                    <Select
+                      value={preferences?.privacy?.profileVisibility || 'public'}
+                      onValueChange={(value) => 
+                        updatePreferences('privacy', {
+                          ...preferences?.privacy,
+                          profileVisibility: value
+                        })
+                      }
+                    >
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Visibilité" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="public">Public</SelectItem>
+                        <SelectItem value="private">Privé</SelectItem>
+                        <SelectItem value="friends">Amis uniquement</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label htmlFor="activity-visibility" className="text-base">Visibilité de l'activité</Label>
+                      <p className="text-sm text-muted-foreground">
+                        Contrôlez qui peut voir votre activité récente
+                      </p>
+                    </div>
+                    <Select
+                      value={preferences?.privacy?.activityVisibility || 'public'}
+                      onValueChange={(value) => 
+                        updatePreferences('privacy', {
+                          ...preferences?.privacy,
+                          activityVisibility: value
+                        })
+                      }
+                    >
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Visibilité" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="public">Public</SelectItem>
+                        <SelectItem value="private">Privé</SelectItem>
+                        <SelectItem value="friends">Amis uniquement</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Onglet Activité & Données */}
+        <TabsContent value="data">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Statistiques */}
+            <Card className="md:col-span-2">
+              <CardHeader>
+                <CardTitle>Activité du compte</CardTitle>
+                <CardDescription>
+                  Statistiques et informations sur l'utilisation de votre compte
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {stats ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Connexions */}
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-sm font-medium text-muted-foreground">Nombre de connexions</h3>
+                        <p className="text-2xl font-bold">{stats.loginCount}</p>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-medium text-muted-foreground">Dernière connexion</h3>
+                        <p className="text-lg">{new Date(stats.lastLoginAt).toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-medium text-muted-foreground">Compte créé le</h3>
+                        <p className="text-lg">{new Date(stats.registeredAt).toLocaleDateString()}</p>
+                      </div>
+                      {stats.lastPasswordChangeAt && (
+                        <div>
+                          <h3 className="text-sm font-medium text-muted-foreground">Dernier changement de mot de passe</h3>
+                          <p className="text-lg">{new Date(stats.lastPasswordChangeAt).toLocaleDateString()}</p>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Activité */}
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-sm font-medium text-muted-foreground">Publications</h3>
+                        <p className="text-2xl font-bold">{stats.postCount}</p>
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-medium text-muted-foreground">Commentaires</h3>
+                        <p className="text-2xl font-bold">{stats.commentCount}</p>
+                      </div>
+                      <div className="pt-4">
+                        <Button variant="outline" className="w-full">
+                          <Activity className="mr-2 h-4 w-4" />
+                          Voir l'historique complet
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-center py-6">
+                    <p className="text-muted-foreground">Aucune statistique disponible</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Actions sur les données */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Gestion des données</CardTitle>
+                <CardDescription>
+                  Options pour gérer vos données personnelles
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <Button variant="outline" className="w-full justify-start" onClick={exportUserData}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Exporter mes données
+                  </Button>
+                  
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="destructive" className="w-full justify-start">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Supprimer mon compte
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Supprimer votre compte ?</DialogTitle>
+                        <DialogDescription>
+                          Cette action est irréversible. Toutes vos données seront définitivement supprimées.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div className="p-3 bg-destructive/10 text-destructive rounded-md text-sm">
+                          <AlertTriangle className="h-4 w-4 inline-block mr-2" />
+                          Attention : cette action ne peut pas être annulée
+                        </div>
+                        
+                        <Accordion type="single" collapsible>
+                          <AccordionItem value="process">
+                            <AccordionTrigger>Comment se passe la suppression ?</AccordionTrigger>
+                            <AccordionContent>
+                              <ol className="list-decimal pl-4 space-y-2">
+                                <li>Votre compte sera marqué pour suppression</li>
+                                <li>Vous recevrez un email de confirmation</li>
+                                <li>Après 30 jours, toutes vos données seront effacées</li>
+                                <li>Vous pouvez annuler cette demande durant le délai de 30 jours</li>
+                              </ol>
+                            </AccordionContent>
+                          </AccordionItem>
+                        </Accordion>
+                        
+                        <div className="pt-2">
+                          <Label htmlFor="confirm-delete" className="text-base">Entrez "SUPPRIMER" pour confirmer</Label>
+                          <Input id="confirm-delete" className="mt-2" />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button variant="outline">Annuler</Button>
+                        <Button variant="destructive">Supprimer définitivement</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}

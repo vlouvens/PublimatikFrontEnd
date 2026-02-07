@@ -1,0 +1,661 @@
+// Schéma Prisma synchronisé avec schema_production.sql
+// PostgreSQL/SQLite compatible
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // ou "postgresql" selon votre config
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id    Int     @id @default(autoincrement())
+  code  String  @unique
+  label String
+  users User[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id    Int     @id @default(autoincrement())
+  code  String  @unique
+  label String
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  @@id([roleId, permissionId])
+}
+
+model Company {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  sector      String?
+  size        String?
+  createdAt   DateTime  @default(now())
+  users       User[]
+  activities  CompanyActivity[]
+  marketingPreferences MarketingPreference[]
+}
+
+model User {
+  id                Int       @id @default(autoincrement())
+  email             String    @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  phone             String?
+  avatarUrl         String?
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  roleId            Int?
+  companyId         Int?
+  locale            String    @default("fr")
+  lastSeenAt        DateTime?
+  isConfirmed       Boolean   @default(false)
+  role              Role?     @relation(fields: [roleId], references: [id])
+  company           Company?  @relation(fields: [companyId], references: [id])
+  confirmationTokens UserConfirmationToken[]
+  audit             UserAudit[]
+  subscriptions     Subscription[]
+  posts             Post[]
+  media             Media[]
+  calendarEvents    CalendarEvent[] @relation("CreatedEvents")
+  calendarEventParticipants CalendarEventParticipant[]
+  analyticsEvents   AnalyticsEvent[]
+  notifications     Notification[]
+  conversationParticipants ConversationParticipant[]
+  messages          Message[] @relation("SentMessages")
+  userSettings      UserSetting[]
+  notificationPreferences NotificationPreference[]
+  settingsAudit     SettingsAudit[] @relation("ChangedSettings")
+  settingsChanged   SettingsAudit[] @relation("ChangedBy")
+}
+
+model UserConfirmationToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model CompanyActivity {
+  id          Int      @id @default(autoincrement())
+  companyId   Int
+  type        String
+  description String?
+  date        DateTime @default(now())
+  company     Company  @relation(fields: [companyId], references: [id])
+}
+
+model MarketingPreference {
+  id         Int      @id @default(autoincrement())
+  companyId  Int
+  goal       String
+  channel    String?
+  value      String?
+  updatedAt  DateTime @default(now())
+  company    Company  @relation(fields: [companyId], references: [id])
+}
+
+model UserAudit {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  action     String
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+}
+
+model SubscriptionPlan {
+  id             Int      @id @default(autoincrement())
+  code           String   @unique
+  priceCents     Int
+  durationMonths Int
+  isActive       Boolean  @default(true)
+  subscriptions  Subscription[]
+}
+
+model Subscription {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  planId     Int?
+  status     String
+  startedAt  DateTime?
+  expiresAt  DateTime?
+  canceledAt DateTime?
+  user       User?    @relation(fields: [userId], references: [id])
+  plan       SubscriptionPlan? @relation(fields: [planId], references: [id])
+}
+
+model Post {
+  id          Int      @id @default(autoincrement())
+  userId      Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isPublished Boolean  @default(false)
+  user        User?    @relation(fields: [userId], references: [id])
+  translations PostTranslation[]
+}
+
+model PostTranslation {
+  id      Int    @id @default(autoincrement())
+  postId  Int
+  locale  String
+  title   String
+  content String
+  post    Post   @relation(fields: [postId], references: [id])
+  @@unique([postId, locale])
+}
+
+model Media {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  url       String
+  type      String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model CalendarEvent {
+  id        Int      @id @default(autoincrement())
+  creatorId Int?
+  startDate DateTime
+  endDate   DateTime
+  location  String?
+  createdAt DateTime @default(now())
+  creator   User?    @relation("CreatedEvents", fields: [creatorId], references: [id])
+  translations CalendarEventTranslation[]
+  participants CalendarEventParticipant[]
+}
+
+model CalendarEventTranslation {
+  id          Int      @id @default(autoincrement())
+  eventId     Int
+  locale      String
+  title       String
+  description String?
+  event       CalendarEvent @relation(fields: [eventId], references: [id])
+  @@unique([eventId, locale])
+}
+
+model CalendarEventParticipant {
+  eventId Int
+  userId  Int
+  event   CalendarEvent @relation(fields: [eventId], references: [id])
+  user    User          @relation(fields: [userId], references: [id])
+  @@id([eventId, userId])
+}
+
+model AnalyticsEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  eventType String?
+  eventData String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  type      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  translations NotificationTranslation[]
+}
+
+model NotificationTranslation {
+  id             Int      @id @default(autoincrement())
+  notificationId Int
+  locale         String
+  title          String
+  message        String
+  notification   Notification @relation(fields: [notificationId], references: [id])
+  @@unique([notificationId, locale])
+}
+
+model Conversation {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  participants ConversationParticipant[]
+  messages   Message[]
+}
+
+model ConversationParticipant {
+  conversationId Int
+  userId         Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+  @@id([conversationId, userId])
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversationId Int?
+  senderId       Int?
+  content        String?
+  createdAt      DateTime @default(now())
+  conversation   Conversation? @relation(fields: [conversationId], references: [id])
+  sender         User?         @relation("SentMessages", fields: [senderId], references: [id])
+  translations   MessageTranslation[]
+}
+
+model MessageTranslation {
+  id        Int      @id @default(autoincrement())
+  messageId Int
+  locale    String
+  content   String
+  message   Message  @relation(fields: [messageId], references: [id])
+  @@unique([messageId, locale])
+}
+
+model Webhook {
+  id        Int      @id @default(autoincrement())
+  url       String
+  event     String
+  secret    String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model I18nText {
+  id      Int    @id @default(autoincrement())
+  key     String
+  locale  String
+  value   String
+  context String?
+  @@unique([key, locale, context])
+}
+
+model Page {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  translations PageTranslation[]
+}
+
+model PageTranslation {
+  id      Int    @id @default(autoincrement())
+  pageId  Int
+  locale  String
+  title   String
+  content String
+  page    Page   @relation(fields: [pageId], references: [id])
+  @@unique([pageId, locale])
+}
+
+model UserSetting {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  key       String
+  value     String
+  updatedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  @@unique([userId, key])
+}
+
+model AppSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @default(now())
+}
+
+model SettingsAudit {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  settingKey String
+  oldValue   String?
+  newValue   String?
+  changedAt  DateTime @default(now())
+  changedBy  Int?
+  user       User?    @relation("ChangedSettings", fields: [userId], references: [id])
+  changer    User?    @relation("ChangedBy", fields: [changedBy], references: [id])
+}
+
+model NotificationPreference {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  channel   String
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  @@unique([userId, channel])
+}
+
+model SupportedLanguage {
+  code  String @id
+  label String
+}
+
+model Theme {
+  id        Int     @id @default(autoincrement())
+  name      String
+  description String?
+  isActive  Boolean @default(true)
+}
+model Page {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  translations PageTranslation[]
+}
+
+model PageTranslation {
+  id      Int    @id @default(autoincrement())
+  page    Page   @relation(fields: [pageId], references: [id])
+  pageId  Int
+  locale  String
+  title   String
+  content String
+  @@unique([pageId, locale])
+}
+// Prisma schema pour SQLite avec gestion multi-langue et sécurité
+// Place ce fichier dans ton dossier /prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id    Int    @id @default(autoincrement())
+  code  String @unique
+  label String
+  users User[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id    Int    @id @default(autoincrement())
+  code  String @unique
+  label String
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  role         Role       @relation(fields: [roleId], references: [id])
+  roleId       Int
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  permissionId Int
+  @@id([roleId, permissionId])
+}
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  avatarUrl    String?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  role         Role?     @relation(fields: [roleId], references: [id])
+  roleId       Int?
+  locale       String    @default("fr")
+  lastSeenAt   DateTime?
+  isConfirmed  Boolean   @default(false)
+  posts        Post[]
+  subscriptions Subscription[]
+  audit        UserAudit[]
+  notifications Notification[]
+  analytics    AnalyticsEvent[]
+  calendarEvents CalendarEvent[] @relation("CreatorEvents")
+  messagesSent Message[] @relation("SentMessages")
+  media        Media[]
+  conversations ConversationParticipant[]
+  confirmationTokens UserConfirmationToken[]
+}
+
+model UserConfirmationToken {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  token     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+}
+}
+
+model UserAudit {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  action    String
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+}
+
+model SubscriptionPlan {
+  id             Int    @id @default(autoincrement())
+  code           String @unique
+  priceCents     Int
+  durationMonths Int
+  isActive       Boolean @default(true)
+  subscriptions  Subscription[]
+}
+
+model Subscription {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  plan      SubscriptionPlan? @relation(fields: [planId], references: [id])
+  planId    Int?
+  status    String
+  startedAt DateTime?
+  expiresAt DateTime?
+  canceledAt DateTime?
+}
+
+model Post {
+  id          Int                @id @default(autoincrement())
+  user        User?              @relation(fields: [userId], references: [id])
+  userId      Int?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  isPublished Boolean            @default(false)
+  translations PostTranslation[]
+}
+
+model PostTranslation {
+  id      Int    @id @default(autoincrement())
+  post    Post   @relation(fields: [postId], references: [id])
+  postId  Int
+  locale  String
+  title   String
+  content String
+  @@unique([postId, locale])
+}
+
+model Media {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  url       String
+  type      String?
+  createdAt DateTime @default(now())
+}
+
+model CalendarEvent {
+  id          Int      @id @default(autoincrement())
+  creator     User?    @relation("CreatorEvents", fields: [creatorId], references: [id])
+  creatorId   Int?
+  startDate   DateTime
+  endDate     DateTime
+  location    String?
+  createdAt   DateTime @default(now())
+  translations CalendarEventTranslation[]
+  participants CalendarEventParticipant[]
+}
+
+model CalendarEventTranslation {
+  id        Int      @id @default(autoincrement())
+  event     CalendarEvent @relation(fields: [eventId], references: [id])
+  eventId   Int
+  locale    String
+  title     String
+  description String?
+  @@unique([eventId, locale])
+}
+
+model CalendarEventParticipant {
+  event     CalendarEvent @relation(fields: [eventId], references: [id])
+  eventId   Int
+  user      User          @relation(fields: [userId], references: [id])
+  userId    Int
+  @@id([eventId, userId])
+}
+
+model AnalyticsEvent {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  eventType String
+  eventData String?
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  type      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  translations NotificationTranslation[]
+}
+
+model NotificationTranslation {
+  id             Int          @id @default(autoincrement())
+  notification   Notification @relation(fields: [notificationId], references: [id])
+  notificationId Int
+  locale         String
+  title          String
+  message        String
+  @@unique([notificationId, locale])
+}
+
+model Conversation {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  participants ConversationParticipant[]
+  messages   Message[]
+}
+
+model ConversationParticipant {
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  conversationId Int
+  user          User        @relation(fields: [userId], references: [id])
+  userId        Int
+  @@id([conversationId, userId])
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  conversationId Int
+  sender         User?    @relation("SentMessages", fields: [senderId], references: [id])
+  senderId       Int?
+  content        String
+  createdAt      DateTime @default(now())
+  translations   MessageTranslation[]
+}
+
+model MessageTranslation {
+  id        Int      @id @default(autoincrement())
+  message   Message  @relation(fields: [messageId], references: [id])
+  messageId Int
+  locale    String
+  content   String
+  @@unique([messageId, locale])
+}
+
+model Webhook {
+  id        Int      @id @default(autoincrement())
+  url       String
+  event     String
+  secret    String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model I18nText {
+  id      Int    @id @default(autoincrement())
+  key     String
+  locale  String
+  value   String
+  context String?
+  @@unique([key, locale, context])
+}
+
+model UserSetting {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  key       String
+  value     String
+  updatedAt DateTime @default(now())
+  @@unique([userId, key])
+}
+
+model AppSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @default(now())
+}
+
+model SettingsAudit {
+  id         Int      @id @default(autoincrement())
+  user       User?    @relation(fields: [userId], references: [id])
+  userId     Int?
+  settingKey String
+  oldValue   String?
+  newValue   String?
+  changedAt  DateTime @default(now())
+  changedBy  User?    @relation("ChangedBy", fields: [changedById], references: [id])
+  changedById Int?
+}
+
+model NotificationPreference {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  channel   String
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @default(now())
+  @@unique([userId, channel])
+}
+
+model SupportedLanguage {
+  code  String @id
+  label String
+}
+
+model Theme {
+  id        Int      @id @default(autoincrement())
+  name      String
+  description String?
+  isActive  Boolean  @default(true)
+}

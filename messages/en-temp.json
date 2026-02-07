@@ -1,0 +1,56 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "close": "Close",
+    "next": "Next",
+    "previous": "Previous",
+    "yes": "Yes",
+    "no": "No",
+    "ok": "OK",
+    "actions": "Actions",
+    "filter": "Filter",
+    "status": "Status",
+    "date": "Date",
+    "name": "Name",
+    "description": "Description"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome to your dashboard",
+    "overview": {
+      "title": "Overview",
+      "description": "Monitor your content performance and analytics"
+    }
+  },
+  "posts": {
+    "title": "Posts",
+    "create": {
+      "button": "Create post"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published"
+    }
+  },
+  "ai": {
+    "title": "Artificial Intelligence",
+    "suggestions": {
+      "button": "AI Suggestions",
+      "title": "Suggestions"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "personalInfo": "Personal Information"
+  },
+  "settings": {
+    "title": "Settings"
+  }
+}

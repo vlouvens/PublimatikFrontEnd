@@ -1,0 +1,44 @@
+﻿## Ignore Visual Studio temporary file# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Production build
+build/
+
+# Environment variables
+.env.*
+.env.local
+.env.development
+.env.production
+.env.test
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+
+# TypeScript
+*.tsbuildinfo
+
+# Optional: ignore local Next.js cache
+.next/cache/
+
+# Optional: ignore local lint cache
+.eslintcache
+ 
+ 
